@@ -12,7 +12,8 @@ def parse_map(data: str) -> list:
 def count_squares(m: list, rotate=False) -> int:
 
     m = parse_map(m)
-
+    R = len(m)
+    C = len(m[0])
     count = 0 
     # create a lookup table so that we can easily locate trees at row R or column C 
     lookup_row = defaultdict(list)
@@ -26,36 +27,30 @@ def count_squares(m: list, rotate=False) -> int:
                
         lookup_row[r] = row_trees
 
-    #print(f"lookup_row: {lookup_row}\n") 
-    #print(f"lookup_col: {lookup_col}\n") 
     for r, row in enumerate(m):
         for c, legend in enumerate(row):
             if legend == "#":
-                # figure out if this can create a square using it as a bottom right point           
+                # figure out if this can create a square using it as the bottom right vertex
                 if r > 0 and c > 0:
-                    # cannot create a square if the bottom right corner is on the first row or the first column 
+                    # cannot create a square if the bottom right vertex is on the first row or the first column 
 
-                    # now check how many trees exist in the same row and column that can form a side
-                    for tree in lookup_row[r]:
-                        if tree < c:
-                            for tree2 in lookup_col[c]:
-                                # if equal lengths and there exists the oppposite vertex
-                                #print(f"r: {r} and c: {c};; tree: {tree} and tree2: {tree2}")
-                                #if (r-tree2) == (c-tree):
-                                    #print(f"r-tree2: {r-tree2} and c-tree: {c-tree}")
-                                if (r - tree2) == (c - tree) and 0 <= (r-tree2) <= len(m) and 0<= (c-tree) <= len(m[0]) and m[tree2][tree] == "#":
-                                    count += 1
+                    # check how many trees exist in the same row and column that can form a side
+                    for ct in lookup_row[r]:
+                        if ct < c:
+                            for ct2 in lookup_col[c]:
+                                # square if equal lengths and there exists the oppposite vertex
+                                count += (r-ct2) == (c-ct) and 0 <= (r-ct2) <= R and 0 <= (c-ct) <= C and m[ct2][ct] == "#"
 
                     if rotate:
-                        # again anchoring at the bottom most vertex, look for any trees above and left of the anchor, if exist, find equivalent distanced vertex on the top right, and then final vertex
+                        # anchor at the bottom most vertex 
+                        # look for any trees above and left of the anchor, if exist, find equivalent distanced top right most vertex and top most vertex
+                        # eliminate double counting by comparing if the vertices land on the same row or column 
 
                         for rd in range(0, r):
-                            for tree in lookup_row[rd]:
-                                distx = r-rd
-                                disty = c-tree
-                                #print(f"distx: {distx} and disty:{disty} and r: {r} and c: {c} and tree: {tree}\n")
-                                if distx >= 0 and disty >=0 and c + distx < len(m[0]) and r - disty >= 0 and m[r-disty][c+distx] == "#" and 0<=(r-disty-distx)<len(m) and 0<=(c+distx-disty)<len(m[0]) and m[r-disty-distx][c+distx-disty] == "#" and (r-disty != r-disty-distx and c+distx != c+distx-disty):
-                                    count += 1
+                            for ct in lookup_row[rd]:
+                                dx = r-rd
+                                dy = c-ct
+                                count += dx >= 0 and dy >=0 and c+dx < C and r-dy >= 0 and m[r-dy][c+dx] == "#" and 0 <= (r-dy-dx) < R and 0 <= (c+dx-dy) < C and m[r-dy-dx][c+dx-dy] == "#" and (r-dy != r-dy-dx and c+dx != c+dx-dy)
 
 
     return count
